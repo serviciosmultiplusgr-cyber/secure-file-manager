@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\RequestLog;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -29,12 +30,7 @@ final class SfmHeaders
         if ($request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000');
         }
-        Log::info('http', [
-            'method' => $request->method(),
-            'route' => $request->route()?->uri(),
-            'status' => $response->getStatusCode(),
-            'ms' => round((hrtime(true) - $start) / 1e6, 1),
-        ]);
+        RequestLog::record($request, $response->getStatusCode(), $start);
 
         return $response;
     }
