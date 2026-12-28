@@ -14,5 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(\App\Http\Middleware\SfmHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->render(function (\Illuminate\Http\Exceptions\PostTooLargeException $e, \Illuminate\Http\Request $request) {
+            $message = 'La carga supera el límite del servidor. El máximo de la aplicación es 20 MiB.';
+            return $request->expectsJson() ? response()->json(compact('message'), 413)
+                : response()->view('sfm.unavailable', compact('message'), 413);
+        });
     })->create();
