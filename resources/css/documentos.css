@@ -28,3 +28,17 @@ button:hover{background:#084640}summary,[role=alert]{color:#a42430}.danger{backg
 .audit dl{background:#f1f6fa;padding:18px;border-radius:10px;overflow-wrap:anywhere}
 .audit dt{font-weight:650}.audit dd{margin:0 0 10px;font-family:monospace}
 @media(max-width:720px){.audit .metrics{grid-template-columns:1fr 1fr}.audit article div:first-child{flex-basis:100%}.audit .filters label{flex-basis:100%}}
+
+/* Administración */
+.admin .create{background:#096960;color:white;border-radius:9px;padding:11px 18px;text-decoration:none}
+.admin .on,.admin .off{padding:5px 12px;border-radius:16px;font-size:14px;font-weight:650}
+.admin .on{background:#daf6ee;color:#065c4e}.admin .off{background:#fbece8;color:#90251d}
+.admin .editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.admin .editor .wide{grid-column:1/-1;margin:0}
+.admin .editor label{font-size:15px;font-weight:600}
+.admin .editor input:not([type=checkbox]),.admin select{display:block;width:100%;margin-top:6px;font-weight:400;background:white;color:#102742}
+.admin fieldset{min-width:0;border:1px solid #bad1d9;padding:18px;border-radius:12px;overflow-wrap:anywhere}
+.admin legend{color:#096960;font-weight:700}
+.admin input[type=checkbox]{accent-color:#096960;width:18px;height:18px;vertical-align:middle}
+@media(max-width:680px){.admin .editor{grid-template-columns:1fr}.admin article div{flex-basis:100%}}
+.admin :focus-visible{outline:3px solid #138983;outline-offset:3px}
