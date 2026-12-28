@@ -1,0 +1,82 @@
+name: SFM - Calidad y staging
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  calidad:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      SESSION_DRIVER: array
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a
+        with:
+          php-version: '8.2'
+          extensions: mbstring, fileinfo, dom, xml, xmlwriter, sqlite3, pdo_sqlite, pdo_mysql
+          tools: composer:2.9.8, phpstan:2.4.1
+          coverage: none
+      - name: Preparar Laravel
+        run: |
+          set -euo pipefail
+          mkdir -p storage/framework/{cache/data,sessions,views} storage/logs bootstrap/cache
+          echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          composer validate --no-check-publish
+          composer install --prefer-dist --no-interaction --no-progress
+      - name: Compilar Blade y verificar PHP
+        run: |
+          set -euo pipefail
+          php artisan view:cache
+          find app routes config database tests bootstrap storage/framework/views -name '*.php' -print0 | xargs -0 -n1 php -l
+          bash -n ops/deploy-staging.sh
+      - name: Análisis estático
+        run: phpstan analyse app --level=3 --memory-limit=512M --no-progress
+      - name: Pruebas de regresión
+        run: php vendor/bin/phpunit
+      - name: Auditoría de dependencias de ejecución
+        run: composer audit --locked --no-dev
+
+  staging:
+    needs: calidad
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.SFM_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 12
+    concurrency:
+      group: sfm-staging
+      cancel-in-progress: false
+    steps:
+      - name: Solicitar despliegue del commit validado
+        shell: bash
+        env:
+          HOST: ${{ secrets.SFM_HOST }}
+          PORT: ${{ secrets.SFM_PORT }}
+          ACCOUNT: ${{ secrets.SFM_USER }}
+          KEY: ${{ secrets.SFM_SSH_KEY }}
+          KNOWN: ${{ secrets.SFM_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$HOST" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ && "$PORT" =~ ^[0-9]+$ && "$ACCOUNT" =~ ^[A-Za-z0-9_]+$ ]]
+          [[ -n "$KEY" && -n "$KNOWN" ]]
+          tmp=$(mktemp -d)
+          trap 'rm -f "$tmp/key" "$tmp/hosts"; rmdir "$tmp"' EXIT
+          printf '%s\n' "$KEY" > "$tmp/key"
+          printf '%s\n' "$KNOWN" > "$tmp/hosts"
+          ssh -T -i "$tmp/key" -p "$PORT" -o BatchMode=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -o "UserKnownHostsFile=$tmp/hosts" \
+            "$ACCOUNT@$HOST" "deploy $GITHUB_SHA"
