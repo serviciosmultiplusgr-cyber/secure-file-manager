@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuditController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\SessionController;
 use App\Http\Middleware\ValidSession;
@@ -11,6 +12,7 @@ Route::get('/login', [SessionController::class, 'index'])->name('login');
 Route::post('/login', [SessionController::class, 'login'])->name('login.submit');
 
 Route::middleware(ValidSession::class)->group(function () {
+    Route::get('/historial', AuditController::class)->name('audit.index');
     Route::get('/archivos', [DocumentController::class, 'index']);
     Route::post('/archivos', [DocumentController::class, 'store']);
     Route::get('/archivos/{id}/descargar', [DocumentController::class, 'download'])->whereUuid('id');
