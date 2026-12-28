@@ -11,9 +11,17 @@ use Illuminate\Validation\ValidationException;
 
 final class Administration
 {
+    private static function lockedUser(int $id): User
+    {
+        $query = User::query();
+        $query->lockForUpdate();
+
+        return $query->findOrFail($id);
+    }
+
     private static function actor(Request $request): User
     {
-        $user = User::query()->lockForUpdate()->findOrFail($request->user()->id);
+        $user = self::lockedUser($request->user()->id);
         abort_unless(Administrator::allowed($user)
             && (int) $user->session_version === $request->session()->get('sfm_version'), 403);
 
@@ -38,7 +46,7 @@ final class Administration
 
         return DB::transaction(function () use ($request, $data, $id, $role, $active, $areas, $hash) {
             $actor = self::actor($request);
-            $old = $id === null ? null : User::query()->lockForUpdate()->findOrFail($id);
+            $old = $id === null ? null : self::lockedUser($id);
             if ($id === (int) $actor->id && (! $active || $role !== (int) $actor->role_id)) {
                 throw ValidationException::withMessages(['role_id' => 'No puedes desactivar tu cuenta ni cambiar tu propio rol.']);
             }
