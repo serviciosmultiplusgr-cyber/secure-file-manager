@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\HealthController;
 use App\Http\Controllers\AdminController;
 use App\Http\Middleware\Administrator;
 use App\Http\Controllers\AuditController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\SessionController;
 use App\Http\Middleware\ValidSession;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/health', HealthController::class)->withoutMiddleware('web')->name('health');
 Route::get('/sfm.css', [SessionController::class, 'css'])->withoutMiddleware('web');
 Route::get('/', [SessionController::class, 'index'])->name('home');
 Route::get('/login', [SessionController::class, 'index'])->name('login');
