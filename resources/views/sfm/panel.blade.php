@@ -12,6 +12,9 @@
     @if(\App\Policies\AuditPolicy::allowed(auth()->user()))
     <a class="account-history" href="/historial">Historial de acciones</a>
     @endif
+    @if(\App\Http\Middleware\Administrator::allowed(auth()->user()))
+        <a class="account-history" href="/admin">Administrar usuarios y áreas</a>
+    @endif
     <form method="post" action="/logout">
         @csrf
         <button type="submit">Cerrar sesión</button>

@@ -17,6 +17,11 @@ final class AuditController
         'upload' => 'Carga', 'download' => 'Descarga', 'delete' => 'Eliminación',
         'denied_download' => 'Descarga denegada', 'denied_delete' => 'Eliminación denegada',
         'denied_upload' => 'Carga denegada',
+        'user_created' => 'Usuario creado', 'user_updated' => 'Usuario editado',
+        'user_enabled' => 'Usuario activado', 'user_disabled' => 'Usuario desactivado',
+        'password_reset' => 'Contraseña restablecida',
+        'area_created' => 'Área creada', 'area_updated' => 'Área editada',
+        'area_enabled' => 'Área activada', 'area_disabled' => 'Área desactivada',
     ];
 
     public function __invoke(Request $request)
@@ -61,6 +66,7 @@ final class AuditController
             $query->where(function (Builder $match) use ($pattern) {
                 $match->whereRaw("user_snapshot LIKE ? ESCAPE '!'", [$pattern])
                     ->orWhereRaw("file_snapshot LIKE ? ESCAPE '!'", [$pattern])
+                    ->orWhereRaw("admin_subject LIKE ? ESCAPE '!'", [$pattern])
                     ->orWhereRaw("request_id LIKE ? ESCAPE '!'", [$pattern]);
             });
         }
@@ -73,7 +79,7 @@ final class AuditController
             'Accesos denegados' => $groups->filter(fn ($n, $key) => str_starts_with($key, 'denied_'))->sum(),
         ];
         $events = $query->select('id', 'created_at', 'action', 'user_snapshot', 'role_snapshot', 'area_snapshot',
-            'file_snapshot', 'document_id', 'ip_address', 'request_id')
+            'admin_subject', 'file_snapshot', 'document_id', 'ip_address', 'request_id')
             ->orderByDesc('id')->paginate(15, ['*'], 'page', null, $counts['Eventos'])->appends($filters);
         foreach ($events as $event) {
             $event->local_time = CarbonImmutable::parse($event->created_at, 'UTC')->setTimezone(self::ZONE)->format('d/m/Y H:i:s');

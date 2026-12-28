@@ -46,6 +46,7 @@
             <div>
                 <strong>{{ $event->user_snapshot }}</strong>
                 <small>{{ $event->role_snapshot ?? 'Sin rol registrado' }} · {{ $event->area_snapshot ?? 'Sin área' }}</small>
+                @if($event->admin_subject)<small>Registro afectado · {{ $event->admin_subject }}</small>@endif
                 @if($event->file_snapshot)<small>Archivo · {{ $event->file_snapshot }}</small>@endif
             </div>
             <details>
