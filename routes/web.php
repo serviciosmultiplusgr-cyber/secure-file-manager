@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\SessionController;
 use App\Http\Middleware\ValidSession;
 use Illuminate\Support\Facades\Route;
@@ -10,6 +11,14 @@ Route::get('/login', [SessionController::class, 'index'])->name('login');
 Route::post('/login', [SessionController::class, 'login'])->name('login.submit');
 
 Route::middleware(ValidSession::class)->group(function () {
+    Route::get('/archivos', [DocumentController::class, 'index']);
+    Route::post('/archivos', [DocumentController::class, 'store']);
+    Route::get('/archivos/{id}/descargar', [DocumentController::class, 'download'])->whereUuid('id');
+    Route::delete('/archivos/{id}', [DocumentController::class, 'destroy'])->whereUuid('id');
     Route::get('/panel', [SessionController::class, 'panel'])->name('panel');
     Route::post('/logout', [SessionController::class, 'logout'])->name('logout');
 });
+
+Route::get('/documentos.css', fn () => response()->file(resource_path('css/documentos.css'), [
+    'Content-Type' => 'text/css; charset=UTF-8',
+]))->withoutMiddleware('web');
