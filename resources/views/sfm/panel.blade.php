@@ -9,6 +9,9 @@
         <dt>Alcance actual</dt><dd>{{ $scope }}</dd>
     </dl>
     <form method="get" action="/archivos"><button type="submit">Mis archivos</button></form><br>
+    @if(\App\Policies\AuditPolicy::allowed(auth()->user()))
+    <a class="account-history" href="/historial">Historial de acciones</a>
+    @endif
     <form method="post" action="/logout">
         @csrf
         <button type="submit">Cerrar sesión</button>

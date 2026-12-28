@@ -8,7 +8,10 @@
 </head>
 <body>
 <header><nav><strong>Secure File Manager</strong><a href="/panel">Mi cuenta</a>
-<form method="post" action="/logout">@csrf<button>Salir</button></form></nav></header>
+@if(\App\Policies\AuditPolicy::allowed(auth()->user()))
+    <a href="/historial">Historial de acciones</a>
+    @endif
+    <form method="post" action="/logout">@csrf<button>Salir</button></form></nav></header>
 <main>
 <p class="eyebrow">{{ auth()->user()->name }}</p>
 <h1>Mis archivos</h1>
