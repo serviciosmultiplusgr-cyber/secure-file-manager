@@ -8,6 +8,7 @@
         <dt>Rol</dt><dd>{{ $role }}</dd>
         <dt>Alcance actual</dt><dd>{{ $scope }}</dd>
     </dl>
+    <form method="get" action="/archivos"><button type="submit">Mis archivos</button></form><br>
     <form method="post" action="/logout">
         @csrf
         <button type="submit">Cerrar sesión</button>
